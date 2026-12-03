@@ -1,0 +1,19 @@
+name: CodeBuild smoke
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: codebuild-nucleus-ci-${{ github.run_id }}-${{ github.run_attempt }}
+    timeout-minutes: 10
+    steps:
+      - name: Verify runner tools and Docker
+        shell: bash
+        run: |
+          uname -m
+          gh --version
+          jq --version
+          docker version
+          docker compose version
+          docker run --rm hello-world

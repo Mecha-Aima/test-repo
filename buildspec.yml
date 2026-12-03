@@ -1,0 +1,55 @@
+version: 0.2
+
+env:
+  variables:
+    PYTHONUNBUFFERED: "1"
+    CONFIG_PATH: "configs/train_config.yaml"
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.11
+    commands:
+      - echo "=== Installing dependencies ==="
+      - python --version
+      - pip install --upgrade pip
+      - pip install -r requirements-dev.txt
+
+  pre_build:
+    commands:
+      - echo "=== Build Metadata ==="
+      - echo "Build ID=${CODEBUILD_BUILD_ID:-local}"
+      - echo "Source Version=${CODEBUILD_SOURCE_VERSION:-local}"
+      - echo "Commit=${CODEBUILD_RESOLVED_SOURCE_VERSION:-local}"
+      - echo "=== Running unit tests ==="
+      - mkdir -p reports
+      - pytest -v --junitxml=reports/pytest-report.xml
+
+  build:
+    commands:
+      - echo "=== Training ML model ==="
+      - python -m src.train --config "${CONFIG_PATH}"
+      - echo "=== Running sample inference ==="
+      - python -m src.predict --model artifacts/model.joblib --features 5.1 3.5 1.4 0.2
+
+  post_build:
+    commands:
+      - echo "=== Build complete ==="
+      - ls -la artifacts/
+      - cat artifacts/metrics.json
+
+reports:
+  pytest_reports:
+    files:
+      - pytest-report.xml
+    base-directory: reports
+    file-format: JUNITXML
+
+artifacts:
+  files:
+    - artifacts/**/*
+    - reports/**/*
+
+cache:
+  paths:
+    - /root/.cache/pip/**/*
