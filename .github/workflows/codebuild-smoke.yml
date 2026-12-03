@@ -16,4 +16,4 @@ jobs:
           jq --version
           docker version
           docker compose version
-          docker run --rm hello-world
+          docker run --rm public.ecr.aws/amazonlinux/amazonlinux:2023 /bin/echo 'CodeBuild Docker smoke test passed'
